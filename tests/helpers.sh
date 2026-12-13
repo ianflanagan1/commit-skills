@@ -5,6 +5,12 @@
 # XDG_CONFIG_HOME pointed inside the test's temporary directory, so no real history is read.
 
 root=$(cd "$(dirname "$0")/.." && pwd)
+
+# A git hook that runs the tests, such as the pre-commit hook, passes them the variables git
+# sets for it: a fixed author date and identity, an index file and the rest. Each test's own
+# repository must not take them, so commits keep their own dates and authors.
+unset GIT_AUTHOR_DATE GIT_AUTHOR_NAME GIT_AUTHOR_EMAIL GIT_COMMITTER_DATE GIT_COMMITTER_NAME \
+    GIT_COMMITTER_EMAIL GIT_INDEX_FILE GIT_DIR GIT_WORK_TREE GIT_PREFIX GIT_EDITOR
 stage_lines=$root/shared/scripts/stage-lines.sh
 uncommitted_context=$root/shared/scripts/uncommitted-context.sh
 history_versions=$root/shared/scripts/history-versions.sh
