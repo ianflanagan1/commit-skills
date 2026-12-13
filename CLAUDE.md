@@ -16,6 +16,6 @@ Run each as `devbox run -- task <name>`:
 
 The hook doesn't run the slow tests, so run `devbox run -- task check` before committing a change to `shared/scripts/amend-context.sh`, `branch-base.sh`, `branch-context.sh`, `history-versions.sh`, `rewrite.sh`, `stage-lines.sh` or `uncommitted-context.sh`, to `tests/helpers.sh`, or to the structure of `skills/` (`skills_test.sh`: the shared files each skill inlines and links, `shared/` among them).
 
-Parallel agent sessions each work in a slot of the agent worktree pool (`task agent:start`; see `~/projects/agent-worktrees/README.md`), configured by `.agent-worktrees.toml`. A slot is at `~/agent-worktrees/claude/commit-skills/slot-NN`, so a path to anything outside the repository must not be relative.
+Parallel agent sessions each work in a slot of the agent worktree pool (`task agent:start`; see `~/projects/go/agent-worktrees/README.md`), configured by `.agent-worktrees.toml`. A slot is at `~/agent-worktrees/claude/commit-skills/slot-NN`, so a path to anything outside the repository must not be relative.
 
-@~/projects/agent-worktrees/AGENT.md
+@~/projects/go/agent-worktrees/AGENT.md
