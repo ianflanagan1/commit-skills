@@ -1,32 +1,104 @@
 version: '3'
 
+includes:
+  # The agent worktree pool: task agent:start, agent:land, agent:status.
+  agent:
+    taskfile: ~/projects/agent-worktrees/Taskfile.agent.yml
+    optional: true
+
+vars:
+  # The test files too slow for the pre-commit gate, so only test:all runs them: those that
+  # build and rework many throwaway repositories, and skills_test, which put the gate over
+  # its 10 seconds.
+  SLOW_TESTS: >-
+    tests/amend-context_test.sh
+    tests/branch-context_test.sh
+    tests/history-versions_test.sh
+    tests/rewrite_test.sh
+    tests/skills_test.sh
+    tests/stage-lines_test.sh
+    tests/uncommitted-context_test.sh
+
 tasks:
   setup:
-    desc: Let direnv load the devbox environment
+    desc: Use the committed git hooks, and let direnv load the devbox environment
     cmds:
+      # The pre-commit hook runs task pre-commit. Git reads a relative hooks path from the
+      # top of the working tree, so each agent slot runs its own copy of .githooks.
+      - git config core.hooksPath .githooks
       - if command -v devbox >/dev/null && command -v direnv >/dev/null; then direnv allow; fi
 
+  pre-commit:
+    desc: With everything staged, fix what the fixers can, lint, analyze, run the unit tests and stage the fixes; the git pre-commit hook runs it
+    # The fixers and checks work on the files on disk, not the index, so what
+    # is committed must be exactly the working tree: no unstaged change and no
+    # untracked file that isn't ignored.
+    preconditions:
+      - sh: git diff --quiet && [ -z "$(git ls-files --others --exclude-standard)" ]
+        msg: 'Unstaged or untracked changes: run git add -A, then commit again'
+    cmds:
+      - task: fix
+      - task: lint
+      - task: analyze
+      - task: test:unit
+      # Stage what the fixers changed, so it goes into the commit; git reads
+      # the index again after the hook.
+      - git add -A
+
+  check:
+    desc: For CI. Fail where a fixer would change a file, lint, analyze and run every test; changes nothing
+    cmds:
+      - task: fix:check
+      - task: lint
+      - task: analyze
+      - task: test:all
+
+  fix:
+    desc: Apply every fixer's fixes; there are none, since the scripts are formatted by hand
+    cmds: []
+
+  fix:check:
+    desc: Run every fixer without fixing; there are none, since the scripts are formatted by hand
+    cmds: []
+
   lint:
+    desc: Check the project's own rules; there are none yet
+    cmds: []
+
+  analyze:
     desc: ShellCheck every shell script
     cmds:
       - shellcheck --external-sources --shell sh $(find shared skills tests -name '*.sh' -type f)
 
-  test:
-    desc: Run the shunit2 tests, or just the test files given after --
-    vars:
-      FILES: '{{if .CLI_ARGS_LIST}}{{range .CLI_ARGS_LIST}}{{shellQuote .}} {{end}}{{else}}tests/*_test.sh{{end}}'
+  test:unit:
+    desc: Run the fast shunit2 tests, all but the slow ones only test:all runs, or just the test files given after --
+    cmds:
+      - task: shunit2
+        vars:
+          FILES: '{{if .CLI_ARGS_LIST}}{{range .CLI_ARGS_LIST}}{{shellQuote .}} {{end}}{{else}}tests/*_test.sh{{end}}'
+          SKIP: '{{if .CLI_ARGS_LIST}}{{else}}{{.SLOW_TESTS}}{{end}}'
+
+  test:all:
+    desc: Run every shunit2 test, the slow ones among them, or just the test files given after --
+    aliases: [test]
+    cmds:
+      - task: shunit2
+        vars:
+          FILES: '{{if .CLI_ARGS_LIST}}{{range .CLI_ARGS_LIST}}{{shellQuote .}} {{end}}{{else}}tests/*_test.sh{{end}}'
+          SKIP: ''
+
+  shunit2:
+    desc: Run the test files FILES, but those listed in SKIP
+    internal: true
+    requires:
+      vars: [FILES, SKIP]
     cmds:
       # Every file runs, so one failure doesn't hide the rest.
       - |
         failed=0
         for t in {{.FILES}}; do
+          case " {{.SKIP}} " in *" $t "*) continue ;; esac
           echo "== $(basename "$t")"
           sh "$t" || failed=1
         done
         exit "$failed"
-
-  check:
-    desc: Lint, then test, failing on any problem
-    cmds:
-      - task: lint
-      - task: test
