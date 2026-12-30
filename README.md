@@ -118,9 +118,9 @@ devbox run -- task setup   # once after cloning: turn on the git pre-commit hook
 devbox run -- task check   # ShellCheck and every shunit2 test, failing on any problem; shunit2, shellcheck and Task come from devbox.json
 ```
 
-Before each commit the hook runs `task pre-commit`: ShellCheck and the fast tests, in a few seconds. The slow tests, of the scripts that rework history, take over two minutes, so only `task check` and `task test:all` run them; run `task check` before committing a change to those scripts. Stage everything first (`git add -A`): the hook refuses a commit that leaves changes unstaged or files untracked. The skills are live from this checkout through the links in `~/.claude/skills`, so the hook is what keeps a broken script out of every session.
+Before each commit the hook runs `task pre-commit`: ShellCheck and the fast tests, in a few seconds. The slow tests, of the scripts that rework history, take over two minutes, so only `task check` and `task test:all` run them; run `task check` before committing a change to those scripts. Stage everything first (`git add -A`): the hook refuses a commit that leaves changes unstaged or files untracked. The skills are live from the main worktree through the links in `~/.claude/skills`, so the hook is what keeps a broken script out of every session.
 
-To run parallel Claude Code sessions, each in its own worktree, start each with `task pool:start` from the repository root. That needs the pool-worktrees repository checked out at `~/projects/go/pool-worktrees`; the other tasks work without it.
+To run parallel Claude Code sessions, each in its own worktree, start each with `task pool:start` from the repository root. That needs the pool-worktrees repository cloned at `~/projects/go/pool-worktrees`; the other tasks work without it.
 
 Without devbox, install shunit2 (`brew install shunit2`, `apt install shunit2`) and [Task](https://taskfile.dev), and run `task test`. The tests find shunit2 on `PATH`, or at `$SHUNIT2`. Every test runs in a throwaway repository with `HOME` redirected, so no real history is read.
 

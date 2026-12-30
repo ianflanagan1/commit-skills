@@ -13,7 +13,7 @@ Every commit holds one reason to change and leaves the project building and work
 A commit has to work on its own, but the working tree holds the final state, so tests run there prove nothing about earlier commits. For each commit:
 
 - Read the staged result as a whole: every name it uses is defined in that commit or before it, imports resolve, and nothing refers to a later commit.
-- If the repo has a quick build, type-check or test command (from `CLAUDE.md`, `package.json` scripts, a `Makefile` or similar) and it runs without network access or installed dependencies the checkout lacks, run it on the commit in its own Bash call, with the `scripts` directory next to SKILL.md as `<scripts>`:
+- If the repo has a quick build, type-check or test command (from `CLAUDE.md`, `package.json` scripts, a `Makefile` or similar) and it runs without network access or installed dependencies the worktree lacks, run it on the commit in its own Bash call, with the `scripts` directory next to SKILL.md as `<scripts>`:
 
   ```sh
   sh <scripts>/check-commit.sh HEAD '<command>'

@@ -101,7 +101,7 @@ It builds the new commits in memory and changes nothing: not the branch, index o
 Commits the script builds don't run commit hooks, just as with `git rebase`, so this check stands in for them. For each `new` commit:
 
 - Read it with `git show <hash>`: it holds one reason to change, every name it uses is defined in it or before it, and nothing refers to a later commit.
-- If the repo has a quick build, type-check or test command (from `CLAUDE.md`, `package.json` scripts, a `Makefile` or similar) and it runs without network access or installed dependencies the checkout lacks, run it on the commit in its own Bash call:
+- If the repo has a quick build, type-check or test command (from `CLAUDE.md`, `package.json` scripts, a `Makefile` or similar) and it runs without network access or installed dependencies the worktree lacks, run it on the commit in its own Bash call:
 
   ```sh
   sh <scripts>/check-commit.sh <hash> '<command>'
